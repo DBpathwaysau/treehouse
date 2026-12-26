@@ -46,6 +46,56 @@
 button:hover {
   background: #617c6c;
 }
+    #anchor-screen {
+  width: 90%;
+  max-width: 420px;
+  padding: 20px 0;
+}
+
+.anchor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.anchor {
+  width: 100%;
+  margin: 0;
+  padding: 16px 20px;
+  background: #fffaf5;
+  color: #4f5e53;
+  border: 1px solid #d8ded5;
+  border-radius: 16px;
+  text-align: left;
+  letter-spacing: 0;
+}
+
+.anchor strong {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: normal;
+  margin-bottom: 5px;
+}
+
+.anchor span {
+  display: block;
+  font-size: 0.95rem;
+  font-style: italic;
+}
+
+.anchor:hover {
+  background: #edf1eb;
+}
+
+.anchor.selected {
+  background: #dce7dd;
+  border-color: #809b8b;
+}
+
+#begin-ritual:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 </style>
 <head>
   <meta charset="UTF-8">
@@ -65,6 +115,72 @@ button:hover {
     COME BACK TO ME
   </button>
 </main>
+<section id="anchor-screen" hidden>
 
+  <h1>What do you need right now?</h1>
+  <p>Choose one, a few, or all five.</p>
+
+  <div class="anchor-list">
+
+    <button class="anchor" type="button" data-anchor="arrive">
+      <strong>Arrive</strong>
+      <span>Come into this moment.</span>
+    </button>
+
+    <button class="anchor" type="button" data-anchor="feel">
+      <strong>Feel</strong>
+      <span>Come back into your body.</span>
+    </button>
+
+    <button class="anchor" type="button" data-anchor="expand">
+      <strong>Expand</strong>
+      <span>Make room for pleasure and possibility.</span>
+    </button>
+
+    <button class="anchor" type="button" data-anchor="express">
+      <strong>Express</strong>
+      <span>Take up space as yourself.</span>
+    </button>
+
+    <button class="anchor" type="button" data-anchor="release">
+      <strong>Release</strong>
+      <span>Put down what doesn't need carrying.</span>
+    </button>
+
+  </div>
+
+  <button id="begin-ritual" type="button" disabled>
+    BEGIN MY RITUAL
+  </button>
+
+  <p>There is no right or wrong choice.</p>
+
+</section>
+  const anchorButtons = document.querySelectorAll('.anchor');
+const beginButton = document.getElementById('begin-ritual');
+
+anchorButtons.forEach(function (button) {
+  button.setAttribute('aria-pressed', 'false');
+
+  button.addEventListener('click', function () {
+    const selected = button.classList.toggle('selected');
+
+    button.setAttribute('aria-pressed', String(selected));
+
+    const selectedAnchors = document.querySelectorAll('.anchor.selected');
+
+    beginButton.disabled = selectedAnchors.length === 0;
+  });
+});
+  <script>
+  const welcomeScreen = document.querySelector('main');
+  const anchorScreen = document.getElementById('anchor-screen');
+  const welcomeButton = welcomeScreen.querySelector('button');
+
+  welcomeButton.addEventListener('click', function () {
+    welcomeScreen.hidden = true;
+    anchorScreen.hidden = false;
+  });
+</script>
 </body>
 </html>
