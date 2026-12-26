@@ -156,23 +156,7 @@ button:hover {
   <p>There is no right or wrong choice.</p>
 
 </section>
-  const anchorButtons = document.querySelectorAll('.anchor');
-const beginButton = document.getElementById('begin-ritual');
-
-anchorButtons.forEach(function (button) {
-  button.setAttribute('aria-pressed', 'false');
-
-  button.addEventListener('click', function () {
-    const selected = button.classList.toggle('selected');
-
-    button.setAttribute('aria-pressed', String(selected));
-
-    const selectedAnchors = document.querySelectorAll('.anchor.selected');
-
-    beginButton.disabled = selectedAnchors.length === 0;
-  });
-});
-  <script>
+<script>
   const welcomeScreen = document.querySelector('main');
   const anchorScreen = document.getElementById('anchor-screen');
   const welcomeButton = welcomeScreen.querySelector('button');
@@ -181,6 +165,24 @@ anchorButtons.forEach(function (button) {
     welcomeScreen.hidden = true;
     anchorScreen.hidden = false;
   });
+
+  const anchorButtons = document.querySelectorAll('.anchor');
+  const beginButton = document.getElementById('begin-ritual');
+
+  anchorButtons.forEach(function (button) {
+    button.setAttribute('aria-pressed', 'false');
+
+    button.addEventListener('click', function () {
+      const selected = button.classList.toggle('selected');
+
+      button.setAttribute('aria-pressed', String(selected));
+
+      const selectedAnchors = document.querySelectorAll('.anchor.selected');
+
+      beginButton.disabled = selectedAnchors.length === 0;
+    });
+  });
 </script>
+
 </body>
 </html>
