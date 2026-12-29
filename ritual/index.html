@@ -237,6 +237,29 @@ button:hover {
 #connection-status {
   font-size: 0.85rem;
 }
+        #save-status {
+  font-size: 0.85rem;
+  color: #4f5e53;
+}
+
+#save-status:empty {
+  display: none;
+}
+
+#skip-save {
+  background: transparent;
+  color: #4f5e53;
+  text-decoration: underline;
+  font-size: 0.85rem;
+  margin: 8px auto;
+  padding: 10px;
+  letter-spacing: 0;
+}
+
+#save-reflection:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 </style>
 <head>
   <meta charset="UTF-8">
@@ -350,6 +373,11 @@ button:hover {
   <button id="save-reflection" type="button">
     TAKE THIS MOMENT WITH ME
   </button>
+      <p id="save-status" role="status"></p>
+
+<button id="skip-save" type="button" hidden>
+  Continue without saving
+</button>
 
   <p>You can leave any or all unrated.</p>
 
@@ -541,9 +569,13 @@ function recordExperience() {
   const invitation = invitationLibrary[anchor][currentInvitation];
 
   completedExperiences.push({
+    experienceId: crypto.randomUUID(),
+    invitationId: invitation.id || null,
+    date: new Date().toISOString(),
     anchor: anchor,
     title: invitation.title,
-    text: invitation.text
+    text: invitation.text,
+    rating: null
   });
 }
 
@@ -664,10 +696,64 @@ function showClosingScreen() {
   closingScreen.hidden = false;
 }
 
-document.getElementById('save-reflection')
-  .addEventListener('click', function () {
-    showClosingScreen();
-  });
+const saveReflectionButton =
+  document.getElementById('save-reflection');
+
+const saveStatus = document.getElementById('save-status');
+const skipSaveButton = document.getElementById('skip-save');
+
+function leaveReflection() {
+  saveStatus.textContent = '';
+  skipSaveButton.hidden = true;
+  saveReflectionButton.disabled = false;
+  showClosingScreen();
+}
+
+saveReflectionButton.addEventListener('click', async function () {
+
+  if (!ritualAccessKey) {
+    leaveReflection();
+    return;
+  }
+
+  saveReflectionButton.disabled = true;
+  skipSaveButton.hidden = true;
+  saveStatus.textContent = 'Remembering your discoveries...';
+
+  reflectionList.querySelectorAll('.rating-button')
+    .forEach(button => button.disabled = true);
+
+  try {
+    const response = await fetch(
+      ritualWorkerUrl + '/discoveries',
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + ritualAccessKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          experiences: completedExperiences
+        }),
+        signal: AbortSignal.timeout(30000)
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('Unable to confirm save');
+    }
+
+    leaveReflection();
+
+  } catch {
+    saveStatus.textContent =
+      'Unable to confirm all discoveries were saved. You can try again or continue.';
+    skipSaveButton.hidden = false;
+    saveReflectionButton.disabled = false;
+  }
+});
+
+skipSaveButton.addEventListener('click', leaveReflection);
   document.getElementById('return-to-treehouse')
   .addEventListener('click', function () {
     window.location.href =
