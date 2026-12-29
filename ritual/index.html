@@ -96,6 +96,41 @@ button:hover {
   opacity: 0.5;
   cursor: default;
 }
+    #ritual-screen {
+  width: 88%;
+  max-width: 460px;
+  padding: 24px 0;
+}
+
+#ritual-progress {
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+}
+
+.invitation {
+  background: rgba(255, 250, 245, 0.92);
+  border: 1px solid #d8ded5;
+  border-radius: 20px;
+  padding: 28px 24px;
+  margin-top: 24px;
+}
+
+.invitation h2 {
+  font-size: 1.6rem;
+  font-weight: normal;
+}
+
+#change-invitation,
+#finish-ritual {
+  display: block;
+  margin: 16px auto;
+  padding: 10px;
+  background: transparent;
+  color: #4f5e53;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  letter-spacing: 0;
+}
 </style>
 <head>
   <meta charset="UTF-8">
@@ -156,6 +191,34 @@ button:hover {
   <p>There is no right or wrong choice.</p>
 
 </section>
+  <section id="ritual-screen" hidden>
+
+  <p id="ritual-progress"></p>
+
+  <h1 id="ritual-anchor"></h1>
+
+  <p id="ritual-description"></p>
+
+  <div class="invitation">
+    <h2 id="invitation-title"></h2>
+    <p id="invitation-text"></p>
+  </div>
+
+  <button id="change-invitation" type="button">
+    Offer me something different
+  </button>
+
+  <p>An invitation, not an obligation.</p>
+
+  <button id="continue-ritual" type="button">
+    CONTINUE MY RITUAL
+  </button>
+
+  <button id="finish-ritual" type="button">
+    Finish here
+  </button>
+
+</section>
 <script>
   const welcomeScreen = document.querySelector('main');
   const anchorScreen = document.getElementById('anchor-screen');
@@ -182,6 +245,186 @@ button:hover {
       beginButton.disabled = selectedAnchors.length === 0;
     });
   });
+  const invitationLibrary = {
+  arrive: [
+    {
+      title: "Hold something warm",
+      text: "Wrap your hands around a warm cup. Notice the warmth against your palms."
+    },
+    {
+      title: "Step outside",
+      text: "Feel the air against your skin. Notice the world around you."
+    },
+    {
+      title: "Invite fragrance into your space",
+      text: "Light some incense or start your diffuser. Notice the fragrance around you."
+    }
+  ],
+
+  feel: [
+    {
+      title: "Reconnect through touch",
+      text: "Slowly apply moisturiser to your hands or arms. Notice how it feels."
+    },
+    {
+      title: "Move gently",
+      text: "Move your body in whatever way feels comfortable and inviting."
+    },
+    {
+      title: "Feel the ground",
+      text: "Notice your feet against the floor and the sensation of being supported."
+    }
+  ],
+
+  expand: [
+    {
+      title: "Find a little sunshine",
+      text: "Spend a moment in the sunlight. Notice its warmth."
+    },
+    {
+      title: "Listen to a song",
+      text: "Choose a song and give yourself permission to do nothing but listen."
+    },
+    {
+      title: "Notice something beautiful",
+      text: "Look around you. Find something that catches your attention and enjoy it."
+    }
+  ],
+
+  express: [
+    {
+      title: "Wear something you love",
+      text: "Choose a piece of jewellery, perfume or clothing simply because it feels like you."
+    },
+    {
+      title: "Capture a moment",
+      text: "Take a photograph of something that draws your attention."
+    },
+    {
+      title: "Move to music",
+      text: "Put on a song and let your body respond however it wants to."
+    }
+  ],
+
+  release: [
+    {
+      title: "Soften your shoulders",
+      text: "Notice any tension you are carrying. Allow your shoulders and jaw to soften."
+    },
+    {
+      title: "Put something down",
+      text: "Write down one thing that does not need your attention right now."
+    },
+    {
+      title: "Let something wait",
+      text: "Choose one thing you can leave until later. Give yourself permission to leave it there."
+    }
+  ]
+};
+  const ritualScreen = document.getElementById('ritual-screen');
+
+let ritualFlow = [];
+let currentStep = 0;
+let currentInvitation = 0;
+let completedExperiences = [];
+
+function showInvitation() {
+  const anchor = ritualFlow[currentStep];
+  const invitation = invitationLibrary[anchor][currentInvitation];
+  const anchorButton = document.querySelector(
+    '[data-anchor="' + anchor + '"]'
+  );
+
+  document.getElementById('ritual-progress').textContent =
+    (currentStep + 1) + ' of ' + ritualFlow.length + ' · No rush.';
+
+  document.getElementById('ritual-anchor').textContent =
+    anchorButton.querySelector('strong').textContent;
+
+  document.getElementById('ritual-description').textContent =
+    anchorButton.querySelector('span').textContent;
+
+  document.getElementById('invitation-title').textContent =
+    invitation.title;
+
+  document.getElementById('invitation-text').textContent =
+    invitation.text;
+}
+
+function chooseInvitation() {
+  const anchor = ritualFlow[currentStep];
+
+  currentInvitation = Math.floor(
+    Math.random() * invitationLibrary[anchor].length
+  );
+
+  showInvitation();
+}
+
+beginButton.addEventListener('click', function () {
+  ritualFlow = Array.from(
+    document.querySelectorAll('.anchor.selected')
+  ).map(button => button.dataset.anchor);
+
+  currentStep = 0;
+  completedExperiences = [];
+
+  anchorScreen.hidden = true;
+  ritualScreen.hidden = false;
+
+  chooseInvitation();
+});
+  document.getElementById('change-invitation')
+  .addEventListener('click', function () {
+
+    const anchor = ritualFlow[currentStep];
+
+    currentInvitation =
+      (currentInvitation + 1) % invitationLibrary[anchor].length;
+
+    showInvitation();
+  });
+
+function recordExperience() {
+  const anchor = ritualFlow[currentStep];
+  const invitation = invitationLibrary[anchor][currentInvitation];
+
+  completedExperiences.push({
+    anchor: anchor,
+    title: invitation.title,
+    text: invitation.text
+  });
+}
+
+document.getElementById('continue-ritual')
+  .addEventListener('click', function () {
+
+    recordExperience();
+
+    if (currentStep < ritualFlow.length - 1) {
+      currentStep++;
+      chooseInvitation();
+    } else {
+      finishRitual();
+    }
+  });
+
+document.getElementById('finish-ritual')
+  .addEventListener('click', function () {
+    finishRitual();
+  });
+
+function finishRitual() {
+  ritualScreen.hidden = true;
+  welcomeScreen.hidden = false;
+
+  anchorButtons.forEach(function (button) {
+    button.classList.remove('selected');
+    button.setAttribute('aria-pressed', 'false');
+  });
+
+  beginButton.disabled = true;
+}
 </script>
 
 </body>
