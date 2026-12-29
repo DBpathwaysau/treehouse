@@ -1,5 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
+  #closing-screen {
+  width: 88%;
+  max-width: 460px;
+  padding: 24px;
+  text-align: center;
+}
+
+#return-to-treehouse {
+  display: block;
+  margin: 30px auto 15px;
+}
+
+#close-ritual {
+  display: block;
+  margin: 10px auto;
+  background: transparent;
+  color: #4f5e53;
+  text-decoration: underline;
+  padding: 10px;
+}
   <style>
  body {
   margin: 0;
@@ -288,6 +308,22 @@ button:hover {
   <p>You can leave any or all unrated.</p>
 
 </section>
+  <section id="closing-screen" hidden>
+
+  <h1>Carry yourself gently.</h1>
+
+  <p>Take what felt good into the life
+    that is waiting for you.</p>
+
+  <button id="return-to-treehouse" type="button">
+    RETURN TO MY TREEHOUSE
+  </button>
+
+  <button id="close-ritual" type="button">
+    Finish here
+  </button>
+
+</section>
 <script>
   const welcomeScreen = document.querySelector('main');
   const anchorScreen = document.getElementById('anchor-screen');
@@ -487,7 +523,7 @@ function finishRitual() {
   if (completedExperiences.length > 0) {
     showReflection();
   } else {
-    returnToWelcome();
+    showClosingScreen();
   }
 }
 
@@ -574,8 +610,27 @@ function showReflection() {
   ritualScreen.hidden = true;
   reflectionScreen.hidden = false;
 }
-  document.getElementById('save-reflection')
+  const closingScreen = document.getElementById('closing-screen');
+
+function showClosingScreen() {
+  ritualScreen.hidden = true;
+  reflectionScreen.hidden = true;
+  closingScreen.hidden = false;
+}
+
+document.getElementById('save-reflection')
   .addEventListener('click', function () {
+    showClosingScreen();
+  });
+  document.getElementById('return-to-treehouse')
+  .addEventListener('click', function () {
+    window.location.href =
+      'https://www.notion.so/3974630c219e800f8d24e959e804e43e';
+  });
+
+document.getElementById('close-ritual')
+  .addEventListener('click', function () {
+    closingScreen.hidden = true;
     returnToWelcome();
   });
 </script>
