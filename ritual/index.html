@@ -131,6 +131,60 @@ button:hover {
   text-decoration: underline;
   letter-spacing: 0;
 }
+    #reflection-screen {
+  width: 88%;
+  max-width: 460px;
+  padding: 24px 0;
+}
+
+#reflection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reflection-card {
+  background: rgba(255, 250, 245, 0.92);
+  border: 1px solid #d8ded5;
+  border-radius: 16px;
+  padding: 16px;
+  text-align: left;
+}
+
+.reflection-card h2 {
+  font-size: 1.2rem;
+  font-weight: normal;
+  margin: 8px 0 16px;
+}
+
+.reflection-anchor {
+  font-size: 0.85rem;
+  color: #617c6c;
+}
+
+.rating-options {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.rating-button {
+  margin: 0;
+  padding: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 1.5rem;
+}
+
+.rating-button:hover {
+  background: #edf1eb;
+}
+
+.rating-button.selected {
+  background: #dce7dd;
+  border-color: #809b8b;
+}
 </style>
 <head>
   <meta charset="UTF-8">
@@ -217,6 +271,21 @@ button:hover {
   <button id="finish-ritual" type="button">
     Finish here
   </button>
+
+</section>
+  <section id="reflection-screen" hidden>
+
+  <h1>What felt good to you?</h1>
+
+  <p>A little moment to notice what resonated.</p>
+
+  <div id="reflection-list"></div>
+
+  <button id="save-reflection" type="button">
+    TAKE THIS MOMENT WITH ME
+  </button>
+
+  <p>You can leave any or all unrated.</p>
 
 </section>
 <script>
@@ -415,7 +484,16 @@ document.getElementById('finish-ritual')
   });
 
 function finishRitual() {
+  if (completedExperiences.length > 0) {
+    showReflection();
+  } else {
+    returnToWelcome();
+  }
+}
+
+function returnToWelcome() {
   ritualScreen.hidden = true;
+  reflectionScreen.hidden = true;
   welcomeScreen.hidden = false;
 
   anchorButtons.forEach(function (button) {
@@ -425,6 +503,81 @@ function finishRitual() {
 
   beginButton.disabled = true;
 }
+  const reflectionScreen = document.getElementById('reflection-screen');
+const reflectionList = document.getElementById('reflection-list');
+
+function showReflection() {
+  reflectionList.innerHTML = '';
+
+  completedExperiences.forEach(function (experience) {
+    const card = document.createElement('div');
+    card.className = 'reflection-card';
+
+    const anchor = document.createElement('div');
+    anchor.className = 'reflection-anchor';
+    anchor.textContent =
+      experience.anchor.charAt(0).toUpperCase() +
+      experience.anchor.slice(1);
+
+    const title = document.createElement('h2');
+    title.textContent = experience.title;
+
+    const options = document.createElement('div');
+    options.className = 'rating-options';
+
+    const emojis = ['😕', '😐', '🙂', '😊', '🥰'];
+    const labels = [
+      'Did not resonate',
+      'Neutral',
+      'Quite nice',
+      'Really enjoyed it',
+      'Loved it'
+    ];
+
+    emojis.forEach(function (emoji, index) {
+      const button = document.createElement('button');
+
+      button.type = 'button';
+      button.className = 'rating-button';
+      button.textContent = emoji;
+      button.dataset.rating = index + 1;
+      button.setAttribute('aria-label', labels[index]);
+      button.setAttribute('aria-pressed', 'false');
+
+      button.addEventListener('click', function () {
+  const alreadySelected = button.classList.contains('selected');
+
+  options.querySelectorAll('.rating-button')
+    .forEach(function (ratingButton) {
+      ratingButton.classList.remove('selected');
+      ratingButton.setAttribute('aria-pressed', 'false');
+    });
+
+  if (alreadySelected) {
+    experience.rating = null;
+  } else {
+    button.classList.add('selected');
+    button.setAttribute('aria-pressed', 'true');
+    experience.rating = index + 1;
+  }
+});
+      options.appendChild(button);
+    });
+
+    card.appendChild(anchor);
+    card.appendChild(title);
+    card.appendChild(options);
+
+    reflectionList.appendChild(card);
+  });
+
+  ritualScreen.hidden = true;
+  reflectionScreen.hidden = false;
+}
+  document.getElementById('save-reflection')
+  .addEventListener('click', function () {
+    returnToWelcome();
+  });
 </script>
 
 </body>
