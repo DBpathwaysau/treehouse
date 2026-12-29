@@ -206,6 +206,37 @@ button:hover {
   background: #dce7dd;
   border-color: #809b8b;
 }
+        #personal-connection {
+  margin: 28px auto 0;
+  max-width: 280px;
+  font-size: 0.85rem;
+}
+
+#personal-connection summary {
+  cursor: pointer;
+  color: #4f5e53;
+}
+
+#ritual-access-key {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #d8ded5;
+  border-radius: 12px;
+  background: #fffaf5;
+  font-size: 1rem;
+}
+
+#connect-notion {
+  margin-top: 12px;
+  padding: 10px 24px;
+  font-size: 0.85rem;
+}
+
+#connection-status {
+  font-size: 0.85rem;
+}
 </style>
 <head>
   <meta charset="UTF-8">
@@ -224,6 +255,20 @@ button:hover {
   <button type="button">
     COME BACK TO ME
   </button>
+      <details id="personal-connection">
+  <summary>Connect to my discoveries</summary>
+
+  <input id="ritual-access-key"
+    type="password"
+    placeholder="Your access key"
+    aria-label="Your access key">
+
+  <button id="connect-notion" type="button">
+    Connect
+  </button>
+
+  <p id="connection-status" aria-live="polite"></p>
+</details>
 </main>
 <section id="anchor-screen" hidden>
 
@@ -634,6 +679,79 @@ document.getElementById('close-ritual')
     closingScreen.hidden = true;
     returnToWelcome();
   });
+    const ritualWorkerUrl =
+  'https://softly-ritual.danielle-64a.workers.dev';
+
+let ritualAccessKey = '';
+
+const connectButton = document.getElementById('connect-notion');
+const accessInput = document.getElementById('ritual-access-key');
+const connectionStatus = document.getElementById('connection-status');
+
+connectButton.addEventListener('click', async function () {
+  const key = accessInput.value.trim();
+
+  if (!key) {
+    connectionStatus.textContent = 'Please enter your access key.';
+    return;
+  }
+
+  connectButton.disabled = true;
+  welcomeButton.disabled = true;
+  connectionStatus.textContent = 'Connecting gently...';
+
+  try {
+    const response = await fetch(
+      ritualWorkerUrl + '/invitations',
+      {
+        headers: {
+          'Authorization': 'Bearer ' + key
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('Connection failed');
+    }
+
+    const data = await response.json();
+
+    const grouped = {
+      arrive: [],
+      feel: [],
+      expand: [],
+      express: [],
+      release: []
+    };
+
+    data.invitations.forEach(invitation => {
+      if (grouped[invitation.anchor] &&
+          invitation.id && invitation.title && invitation.text) {
+        grouped[invitation.anchor].push(invitation);
+      }
+    });
+
+    if (Object.values(grouped).some(list => list.length === 0)) {
+      throw new Error('An anchor has no available invitations');
+    }
+
+    Object.assign(invitationLibrary, grouped);
+
+    ritualAccessKey = key;
+    accessInput.value = '';
+
+    connectionStatus.textContent =
+      'Connected · ' + data.invitations.length +
+      ' invitations ready.';
+
+  } catch {
+    connectionStatus.textContent =
+      'Unable to connect. Please check your key or try again.';
+  } finally {
+    connectButton.disabled = false;
+    welcomeButton.disabled = false;
+  }
+});
 </script>
 
 </body>
