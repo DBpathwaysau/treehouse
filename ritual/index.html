@@ -397,6 +397,14 @@ button:hover {
     Finish here
   </button>
 
+  <button id="gift-finish" type="button" hidden>
+    FINISH HERE
+  </button>
+
+  <p id="gift-credit" hidden>
+    A little gift from DB Pathways.
+  </p>
+
 </section>
 <script>
   const welcomeScreen = document.querySelector('main');
@@ -691,6 +699,14 @@ function showReflection() {
   const closingScreen = document.getElementById('closing-screen');
 
 function showClosingScreen() {
+  const isConnected = Boolean(ritualAccessKey);
+
+  document.getElementById('return-to-treehouse').hidden = !isConnected;
+  document.getElementById('close-ritual').hidden = !isConnected;
+
+  document.getElementById('gift-finish').hidden = isConnected;
+  document.getElementById('gift-credit').hidden = isConnected;
+
   ritualScreen.hidden = true;
   reflectionScreen.hidden = true;
   closingScreen.hidden = false;
@@ -760,10 +776,12 @@ skipSaveButton.addEventListener('click', leaveReflection);
       'https://www.notion.so/3974630c219e800f8d24e959e804e43e';
   });
 
-document.getElementById('close-ritual')
-  .addEventListener('click', function () {
-    closingScreen.hidden = true;
-    returnToWelcome();
+document.querySelectorAll('#close-ritual, #gift-finish')
+  .forEach(function (button) {
+    button.addEventListener('click', function () {
+      closingScreen.hidden = true;
+      returnToWelcome();
+    });
   });
     const ritualWorkerUrl =
   'https://softly-ritual.danielle-64a.workers.dev';
